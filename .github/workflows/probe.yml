@@ -1,0 +1,31 @@
+name: probe
+on:
+  push:
+    branches: [claude/project-thread-9vcx3r]
+jobs:
+  fedora:
+    runs-on: ubuntu-26.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ["44", "45"]
+    container: quay.io/fedora/fedora:${{ matrix.v }}
+    steps:
+      - run: |
+          set -x
+          dnf -y -q install dnf-plugins-core curl jq >/dev/null
+          for p in fedora-remix-branding fedora-remix-scripts kernel u-boot mesa; do dnf -y -q copr enable @asahi/$p >/dev/null; done
+          dnf -q repoquery --qf '%{name} %{evr} %{reponame}\n' --whatprovides 'asahi-platform*' 'asahi-*metapackage*' | sort -u
+          dnf -q repoquery --qf '%{name} %{evr} %{reponame}\n' 'asahi-platform*' 'asahi-*' 'fedora-asahi-*' | sort -u
+          for p in $(dnf -q repoquery --qf '%{name}\n' 'asahi-platform*' | sort -u); do
+            echo "===== $p"
+            dnf -q repoquery --latest-limit=1 --info $p | sed -n '/^Name\|^Version\|^Release\|^Repository\|^Summary/p'
+            echo "--- requires"; dnf -q repoquery --latest-limit=1 --requires $p
+            echo "--- recommends"; dnf -q repoquery --latest-limit=1 --recommends $p
+            echo "--- supplements"; dnf -q repoquery --latest-limit=1 --supplements $p
+            echo "--- conflicts"; dnf -q repoquery --latest-limit=1 --conflicts $p
+            echo "--- files"; dnf -q repoquery --latest-limit=1 -l $p
+          done
+          mkdir /k && cd /k && dnf -q download --source asahi-platform-metapackage 2>/dev/null || dnf -q download --source $(dnf -q repoquery --qf '%{sourcerpm}\n' 'asahi-platform*' | head -1 | sed 's/-[^-]*-[^-]*\.src\.rpm$//') || true
+          ls; for s in *.src.rpm; do rpm2cpio "$s" | cpio -idm --quiet '*.spec' && cat *.spec; done || true
+          cat /etc/yum.repos.d/*asahi* | grep -E '^\[|baseurl' || true
