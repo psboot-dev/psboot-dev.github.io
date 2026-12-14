@@ -29,3 +29,17 @@ jobs:
           mkdir /k && cd /k && dnf -q download --source asahi-platform-metapackage 2>/dev/null || dnf -q download --source $(dnf -q repoquery --qf '%{sourcerpm}\n' 'asahi-platform*' | head -1 | sed 's/-[^-]*-[^-]*\.src\.rpm$//') || true
           ls; for s in *.src.rpm; do rpm2cpio "$s" | cpio -idm --quiet '*.spec' && cat *.spec; done || true
           cat /etc/yum.repos.d/*asahi* | grep -E '^\[|baseurl' || true
+  debian:
+    runs-on: ubuntu-26.04-arm
+    container: ghcr.io/daemoncores/debian-bootc:latest
+    steps:
+      - run: |
+          set -x
+          . /etc/os-release; echo "$PRETTY_NAME $VERSION_CODENAME"
+          cat /etc/apt/sources.list.d/* /etc/apt/sources.list 2>/dev/null | grep -v '^#' || true
+          apt-get update -q >/dev/null
+          apt-cache policy asahi-platform asahi-platform-core asahi-platform-audio asahi-platform-nvram asahi-scripts m1n1 u-boot-asahi asahi-fwextract asahi-audio speakersafetyd | cat
+          for p in asahi-platform asahi-platform-core asahi-platform-audio asahi-platform-nvram; do apt-cache show $p | grep -E '^(Package|Version|Depends|Recommends|Suggests|Conflicts|Breaks)'; echo; done
+          apt-get install -s -y --no-install-recommends asahi-platform | grep -E '^(Inst|Remv)|E:' | cat
+          apt-get install -s -y --no-install-recommends "asahi-scripts/${VERSION_CODENAME}-backports" asahi-platform | grep -E '^(Inst|Remv)|E:' | cat
+          apt-get install -s -y asahi-platform | grep -E '^(Inst|Remv)|E:' | cat
