@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        i: ["ghcr.io/psboot-dev/asahi-almalinux-base:10", "ghcr.io/psboot-dev/asahi-centos-base:stream10", "ghcr.io/psboot-dev/asahi-bluefin:lts", "ghcr.io/psboot-dev/asahi-almalinux-kde:latest", "ghcr.io/psboot-dev/asahi-centos-hyperscale-gnome:stream10"]
+        i: ["ghcr.io/psboot-dev/asahi-bluefin:lts", "ghcr.io/psboot-dev/asahi-bluefin-dx:lts"]
     container: ${{ matrix.i }}
     steps:
       - run: |
@@ -24,10 +24,8 @@ jobs:
           baseurl=https://mirror.stream.centos.org/SIGs/10-stream/hyperscale/\$basearch/packages-asahi/
           gpgcheck=0
           R
-          rpm -q kernel-16k-core update-m1n1 dracut-asahi asahi-fwupdate grub2-tools centos-stream-spin-hyperscale-release plasma-desktop pipewire firefox chromium || true
-          for p in asahi-fwupdate update-m1n1; do echo "===== $p"; dnf -q repoquery --qf '%{evr} %{reponame}\n' $p; dnf -q repoquery --requires --repo copr $p; done
-          mkdir /k && cd /k && dnf -q download --repo cbs 'asahi-platform-metapackage*' asahi-fwupdate 2>/dev/null; dnf -q download --repo copr asahi-fwupdate 2>/dev/null
-          for r in *.rpm; do echo "## $r"; rpm -qp --scripts --triggers --filetriggers "$r" 2>/dev/null; rpm -qpl "$r"; done
-          cat /etc/yum.repos.d/hyperscale-asahi-copr.repo 2>/dev/null
-          echo "== dry run"
-          dnf -y --assumeno install asahi-platform-metapackage 2>&1 | tail -40
+          rpm -qa 'kernel*' 'akmod*' 'dkms*' | sort
+          echo "== whatrequires"; rpm -q --whatrequires kernel-devel; rpm -q --whatrequires kernel-devel-uname-r; rpm -q --whatrecommends kernel-devel
+          echo "== provides kernel-16k-devel"; dnf -q repoquery --provides --repo 'copr*' kernel-16k-devel
+          echo "== remove"; dnf -y --assumeno remove kernel-devel 2>&1 | tail -25
+          echo "== metapackage after remove"; dnf -y remove kernel-devel >/dev/null 2>&1; dnf -y --assumeno install asahi-platform-metapackage 2>&1 | tail -25
