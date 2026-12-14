@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        i: ["quay.io/almalinuxorg/almalinux-bootc:10", "quay.io/centos-bootc/centos-bootc:stream10", "ghcr.io/ublue-os/bluefin:lts", "ghcr.io/psboot-dev/asahi-centos-hyperscale:stream10"]
+        i: ["ghcr.io/psboot-dev/asahi-almalinux-base:10", "ghcr.io/psboot-dev/asahi-centos-base:stream10", "ghcr.io/psboot-dev/asahi-bluefin:lts", "ghcr.io/psboot-dev/asahi-almalinux-kde:latest", "ghcr.io/psboot-dev/asahi-centos-hyperscale-gnome:stream10"]
     container: ${{ matrix.i }}
     steps:
       - run: |
@@ -24,14 +24,10 @@ jobs:
           baseurl=https://mirror.stream.centos.org/SIGs/10-stream/hyperscale/\$basearch/packages-asahi/
           gpgcheck=0
           R
-          dnf -q repoquery --qf '%{name} %{evr} %{reponame} %{buildtime}\n' 'asahi-platform*' 'm1n1*' 'uboot-images-armv8' 'asahi-fwupdate' 'alsa-ucm-asahi' 'tiny-dfr' 'update-m1n1' 'asahi-audio' 'speakersafetyd' 'widevine-installer' 2>/dev/null | sort -u
-          for p in $(dnf -q repoquery --qf '%{name}\n' 'asahi-platform*' 2>/dev/null | sort -u); do
-            echo "===== $p $(dnf -q repoquery --latest-limit=1 --qf '%{evr} %{reponame}' $p)"
-            echo "--- requires"; dnf -q repoquery --latest-limit=1 --requires $p
-            echo "--- recommends"; dnf -q repoquery --latest-limit=1 --recommends $p
-            echo "--- conflicts"; dnf -q repoquery --latest-limit=1 --conflicts $p
-            echo "--- files"; dnf -q repoquery --latest-limit=1 -l $p
-          done
-          mkdir /k && cd /k && dnf -q download asahi-platform-metapackage asahi-platform-metapackage-core 2>/dev/null && for r in *.rpm; do echo "## $r"; rpm -qp --scripts --triggers "$r" 2>/dev/null; done
+          rpm -q kernel-16k-core update-m1n1 dracut-asahi asahi-fwupdate grub2-tools centos-stream-spin-hyperscale-release plasma-desktop pipewire firefox chromium || true
+          for p in asahi-fwupdate update-m1n1; do echo "===== $p"; dnf -q repoquery --qf '%{evr} %{reponame}\n' $p; dnf -q repoquery --requires --repo copr $p; done
+          mkdir /k && cd /k && dnf -q download --repo cbs 'asahi-platform-metapackage*' asahi-fwupdate 2>/dev/null; dnf -q download --repo copr asahi-fwupdate 2>/dev/null
+          for r in *.rpm; do echo "## $r"; rpm -qp --scripts --triggers --filetriggers "$r" 2>/dev/null; rpm -qpl "$r"; done
+          cat /etc/yum.repos.d/hyperscale-asahi-copr.repo 2>/dev/null
           echo "== dry run"
           dnf -y --assumeno install asahi-platform-metapackage 2>&1 | tail -40
