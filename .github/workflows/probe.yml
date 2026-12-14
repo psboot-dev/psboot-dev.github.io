@@ -3,23 +3,35 @@ on:
   push:
     branches: [claude/project-thread-9vcx3r]
 jobs:
-  fedora:
+  el:
     runs-on: ubuntu-26.04-arm
-    container: quay.io/fedora/fedora:45
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ["quay.io/almalinuxorg/almalinux-bootc:10", "quay.io/centos-bootc/centos-bootc:stream10", "ghcr.io/ublue-os/bluefin:lts", "ghcr.io/psboot-dev/asahi-centos-hyperscale:stream10"]
+    container: ${{ matrix.i }}
     steps:
       - run: |
-          dnf -y -q install dnf-plugins-core cpio >/dev/null
-          dnf -y -q copr enable @asahi/fedora-remix-scripts >/dev/null
-          mkdir /k && cd /k
-          dnf -q download update-m1n1 asahi-fwupdate m1n1 asahi-platform-metapackage asahi-platform-metapackage-core asahi-platform-metapackage-audio asahi-platform-metapackage-mesa asahi-scripts dracut-asahi uboot-images-armv8 2>&1 | tail -2
-          for r in *.rpm; do echo "################ $r"; rpm -qpl "$r" | grep -v '^/usr/share/\(doc\|licenses\|man\)' | head -40; echo "--- scripts/triggers"; rpm -qp --scripts --triggers --filetriggers "$r"; done
-  debian:
-    runs-on: ubuntu-26.04-arm
-    container: docker.io/library/debian:trixie
-    steps:
-      - run: |
-          echo 'deb http://deb.debian.org/debian trixie-backports main' > /etc/apt/sources.list.d/bp.list
-          apt-get update -q >/dev/null
-          mkdir /k && cd /k
-          apt-get download asahi-scripts/trixie-backports m1n1 u-boot-asahi asahi-platform asahi-platform-core asahi-platform-audio asahi-fwextract 2>&1 | tail -1
-          for d in *.deb; do echo "################ $d"; dpkg-deb -c "$d" | awk '{print $6}' | grep -v 'usr/share/\(doc\|man\)' | head -40; mkdir -p c/$d; dpkg-deb -e "$d" c/$d; for f in c/$d/*; do case $f in */md5sums|*/control) continue;; esac; echo "--- $f"; cat "$f"; done; done
+          . /etc/os-release; echo "== $PRETTY_NAME"
+          rpm -q epel-release >/dev/null || dnf -y -q install epel-release >/dev/null 2>&1 || true
+          cat > /etc/yum.repos.d/p.repo <<R
+          [copr]
+          name=copr
+          baseurl=https://download.copr.fedorainfracloud.org/results/@centoshyperscale/asahi/epel-10-\$basearch/
+          gpgcheck=0
+          [cbs]
+          name=cbs
+          baseurl=https://mirror.stream.centos.org/SIGs/10-stream/hyperscale/\$basearch/packages-asahi/
+          gpgcheck=0
+          R
+          dnf -q repoquery --qf '%{name} %{evr} %{reponame} %{buildtime}\n' 'asahi-platform*' 'm1n1*' 'uboot-images-armv8' 'asahi-fwupdate' 'alsa-ucm-asahi' 'tiny-dfr' 'update-m1n1' 'asahi-audio' 'speakersafetyd' 'widevine-installer' 2>/dev/null | sort -u
+          for p in $(dnf -q repoquery --qf '%{name}\n' 'asahi-platform*' 2>/dev/null | sort -u); do
+            echo "===== $p $(dnf -q repoquery --latest-limit=1 --qf '%{evr} %{reponame}' $p)"
+            echo "--- requires"; dnf -q repoquery --latest-limit=1 --requires $p
+            echo "--- recommends"; dnf -q repoquery --latest-limit=1 --recommends $p
+            echo "--- conflicts"; dnf -q repoquery --latest-limit=1 --conflicts $p
+            echo "--- files"; dnf -q repoquery --latest-limit=1 -l $p
+          done
+          mkdir /k && cd /k && dnf -q download asahi-platform-metapackage asahi-platform-metapackage-core 2>/dev/null && for r in *.rpm; do echo "## $r"; rpm -qp --scripts --triggers "$r" 2>/dev/null; done
+          echo "== dry run"
+          dnf -y --assumeno install asahi-platform-metapackage 2>&1 | tail -40
