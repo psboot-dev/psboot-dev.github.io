@@ -4,43 +4,22 @@ on:
     branches: [claude/project-thread-9vcx3r]
 jobs:
   fedora:
-    if: false
     runs-on: ubuntu-26.04-arm
-    strategy:
-      fail-fast: false
-      matrix:
-        v: ["44", "45"]
-    container: quay.io/fedora/fedora:${{ matrix.v }}
+    container: quay.io/fedora/fedora:45
     steps:
       - run: |
-          set -x
-          dnf -y -q install dnf-plugins-core curl jq >/dev/null
-          for p in fedora-remix-branding fedora-remix-scripts kernel u-boot mesa; do dnf -y -q copr enable @asahi/$p >/dev/null; done
-          dnf -q repoquery --qf '%{name} %{evr} %{reponame}\n' --whatprovides 'asahi-platform*' 'asahi-*metapackage*' | sort -u
-          dnf -q repoquery --qf '%{name} %{evr} %{reponame}\n' 'asahi-platform*' 'asahi-*' 'fedora-asahi-*' | sort -u
-          for p in $(dnf -q repoquery --qf '%{name}\n' 'asahi-platform*' | sort -u); do
-            echo "===== $p"
-            dnf -q repoquery --latest-limit=1 --info $p | sed -n '/^Name\|^Version\|^Release\|^Repository\|^Summary/p'
-            echo "--- requires"; dnf -q repoquery --latest-limit=1 --requires $p
-            echo "--- recommends"; dnf -q repoquery --latest-limit=1 --recommends $p
-            echo "--- supplements"; dnf -q repoquery --latest-limit=1 --supplements $p
-            echo "--- conflicts"; dnf -q repoquery --latest-limit=1 --conflicts $p
-            echo "--- files"; dnf -q repoquery --latest-limit=1 -l $p
-          done
-          mkdir /k && cd /k && dnf -q download --source asahi-platform-metapackage 2>/dev/null || dnf -q download --source $(dnf -q repoquery --qf '%{sourcerpm}\n' 'asahi-platform*' | head -1 | sed 's/-[^-]*-[^-]*\.src\.rpm$//') || true
-          ls; for s in *.src.rpm; do rpm2cpio "$s" | cpio -idm --quiet '*.spec' && cat *.spec; done || true
-          cat /etc/yum.repos.d/*asahi* | grep -E '^\[|baseurl' || true
+          dnf -y -q install dnf-plugins-core cpio >/dev/null
+          dnf -y -q copr enable @asahi/fedora-remix-scripts >/dev/null
+          mkdir /k && cd /k
+          dnf -q download update-m1n1 asahi-fwupdate m1n1 asahi-platform-metapackage asahi-platform-metapackage-core asahi-platform-metapackage-audio asahi-platform-metapackage-mesa asahi-scripts dracut-asahi uboot-images-armv8 2>&1 | tail -2
+          for r in *.rpm; do echo "################ $r"; rpm -qpl "$r" | grep -v '^/usr/share/\(doc\|licenses\|man\)' | head -40; echo "--- scripts/triggers"; rpm -qp --scripts --triggers --filetriggers "$r"; done
   debian:
     runs-on: ubuntu-26.04-arm
-    container: ghcr.io/daemoncores/debian-bootc:latest
+    container: docker.io/library/debian:trixie
     steps:
       - run: |
-          set -x
-          . /etc/os-release; echo "$PRETTY_NAME $VERSION_CODENAME"
-          cat /etc/apt/sources.list.d/* /etc/apt/sources.list 2>/dev/null | grep -v '^#' || true
-          apt-get update -q >/dev/null || true
-          apt-cache policy asahi-platform asahi-platform-core asahi-platform-audio asahi-platform-nvram asahi-scripts m1n1 u-boot-asahi asahi-fwextract asahi-audio speakersafetyd | cat
-          for p in asahi-platform asahi-platform-core asahi-platform-audio asahi-platform-nvram; do apt-cache show $p | grep -E '^(Package|Version|Depends|Recommends|Suggests|Conflicts|Breaks)'; echo; done
-          apt-get install -s -y --no-install-recommends asahi-platform | grep -E '^(Inst|Remv)|E:' | cat
-          apt-get install -s -y --no-install-recommends "asahi-scripts/${VERSION_CODENAME}-backports" asahi-platform | grep -E '^(Inst|Remv)|E:' | cat
-          apt-get install -s -y asahi-platform | grep -E '^(Inst|Remv)|E:' | cat
+          echo 'deb http://deb.debian.org/debian trixie-backports main' > /etc/apt/sources.list.d/bp.list
+          apt-get update -q >/dev/null
+          mkdir /k && cd /k
+          apt-get download asahi-scripts/trixie-backports m1n1 u-boot-asahi asahi-platform asahi-platform-core asahi-platform-audio asahi-fwextract 2>&1 | tail -1
+          for d in *.deb; do echo "################ $d"; dpkg-deb -c "$d" | awk '{print $6}' | grep -v 'usr/share/\(doc\|man\)' | head -40; mkdir -p c/$d; dpkg-deb -e "$d" c/$d; for f in c/$d/*; do case $f in */md5sums|*/control) continue;; esac; echo "--- $f"; cat "$f"; done; done
