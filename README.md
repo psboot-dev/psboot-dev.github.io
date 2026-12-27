@@ -13,8 +13,9 @@ The pages of <https://psboot.dev> (`site/`) and the Cloudflare Worker that serve
 
 What platforms.psboot.dev serves is built in [platforms](https://github.com/psboot-dev/platforms).
 
-On this machine: `npm ci && npx wrangler dev`. The zone's "Always Use HTTPS" stays off, for http to
-work. Cloudflare deploys each push to main.
+On this machine: `npm ci && npx wrangler dev --local-protocol https`. Cloudflare deploys each push to main.
+
+Over http, curl and the payload manager get a redirect to https, never a file.
 
 `index.html` and `404.html` at the top are this repository's GitHub Pages: psboot-dev.github.io leads to psboot.dev.
 
