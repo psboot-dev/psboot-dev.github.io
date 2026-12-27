@@ -7,11 +7,14 @@ The pages of <https://psboot.dev> (`site/`) and the Cloudflare Worker that serve
 | `/` | `site/index.html` | the same |
 | `/ps5` | `site/ps5.html` | <https://platforms.psboot.dev/ps5/payloads.json> |
 | `/asahi` | `site/asahi.html` | <https://platforms.psboot.dev/asahi/install.sh> |
+| `ps5.psboot.dev/…` | leads to `/ps5` | <https://platforms.psboot.dev/ps5/>…, `/` as `/ps5` here |
+| `asahi.psboot.dev/…` | leads to `/asahi` | <https://platforms.psboot.dev/asahi/>…, `/` as `/asahi` here |
 | `/try` | psboot in a browser (`site/_redirects`) | the same |
 
 What platforms.psboot.dev serves is built in [platforms](https://github.com/psboot-dev/platforms).
 
-On this machine: `npm ci && npx wrangler dev --local-protocol https`. Cloudflare deploys each push to main.
+On this machine: `npm ci && npx wrangler dev`. The zone's "Always Use HTTPS" stays off, for http to
+work. Cloudflare deploys each push to main.
 
 `index.html` and `404.html` at the top are this repository's GitHub Pages: psboot-dev.github.io leads to psboot.dev.
 
