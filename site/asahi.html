@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>psboot for Apple Silicon Macs</title>
+<meta name="description" content="Install psboot next to macOS on an M1 or M2 Mac: a boot menu for the Linux systems on the disk, and macOS.">
+<link rel="icon" href="asahi.png">
+<link rel="preload" href="psboot-log.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav class="top">
+    <a class="home" href="/">psboot</a>
+    <a href="https://github.com/psboot-dev/platforms/tree/main/asahi">Source</a>
+  </nav>
+
+  <div class="screen" role="img" aria-label="psboot's menu on a Mac: Fedora Linux and macOS">
+    <div class="corner" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r=".6"/></svg></div>
+    <div class="shot" aria-hidden="true">
+      <div class="os on"><span class="ico f">F</span>Fedora Linux Asahi Remix</div>
+      <div class="os"><span class="ico m">m</span>macOS</div>
+    </div>
+    <p class="countdown" aria-hidden="true">Arrows: choose   Enter: boot</p>
+  </div>
+
+  <h1>psboot for Apple Silicon Macs</h1>
+  <p class="lead">A boot menu next to macOS. It boots the Linux systems on the Mac's disk, and macOS when you ask for it.</p>
+
+  <h2>What you need</h2>
+  <ul class="need">
+    <li><strong>An M1 or M2 Mac</strong>the Macs Asahi Linux's installer supports, with macOS 13.5 or later.</li>
+    <li><strong>About 3.5 GB free</strong>for psboot's ESP (1 GB) and the small macOS volume each boot option needs,
+      and 16 GB or more left free for Linux. The installer can shrink macOS.</li>
+    <li><strong>An administrator password</strong>and some time: the last step runs in macOS Recovery.</li>
+  </ul>
+  <p class="note">psboot is new on the Mac and tested on a MacBook Pro 14" (M2 Pro). Keep a backup of anything that
+    matters before changing partitions.</p>
+
+  <h2>Install</h2>
+  <ol class="steps">
+    <li>
+      <h3>Run the installer in macOS</h3>
+      <p>Open Terminal and run:</p>
+      <pre><code><span class="p">$ </span>curl https://psboot.dev/asahi | sh</code></pre>
+      <p>This is Asahi Linux's installer with psboot as its only choice. Pick the free space (or let it shrink macOS),
+        name the boot option <code>psboot</code> and pick the macOS version for its firmware. When it is done it asks
+        you to shut the Mac down.</p>
+    </li>
+    <li>
+      <h3>Finish in Recovery</h3>
+      <p>With the Mac off, <strong>hold the power button</strong> until "Loading startup options" appears. Pick
+        <strong>psboot</strong> and follow the steps the installer printed: it sets the boot policy and asks for your
+        macOS user's password. The Mac then restarts into psboot.</p>
+    </li>
+    <li>
+      <h3>Install a Linux system</h3>
+      <p>In psboot's Advanced menu, <strong>Install from bootc</strong> puts a
+        <a href="https://bootc-dev.github.io/bootc/">bootc</a> image (Fedora Silverblue and Kinoite,
+        AlmaLinux and more, or any other arm64 one by its reference, such as
+        <code>quay.io/fedora-ostree-desktops/silverblue:45</code>) on Asahi's kernel in the free space
+        the installer left: one new partition before the recovery partition at the end of the disk, whose number goes
+        up by one. Nothing is moved or resized, and macOS and its data are not touched. <strong>Partition</strong> has
+        "Remove" for such a system.</p>
+      <p class="note">"Install from bootc" has run on a MacBook Pro 14" (M2 Pro); no other Mac has been tried. It writes
+        the partition table of the disk macOS is on: try it only on a Mac whose data is backed up.</p>
+      <p>psboot also boots a system installed with its own installer, such as
+        <a href="https://asahilinux.org/fedora/">Fedora Asahi Remix</a>; from an installed bootc system you can move
+        to another image:</p>
+      <pre><code><span class="p">$ </span>sudo bootc switch &lt;image&gt;</code></pre>
+    </li>
+  </ol>
+
+  <h2>Use</h2>
+  <ul>
+    <li>Hold the power button at startup to choose between <strong>macOS</strong> and <strong>psboot</strong>. To make
+      one the default, hold <kbd>Option</kbd> and pick "Always Use".</li>
+    <li>psboot boots the default entry by itself. <strong>Hold a key</strong> as it starts for its menu, or set a
+      countdown with <code>psboot.menu=10</code> in <code>psboot/config</code> on its ESP.</li>
+    <li>The menu's <strong>macOS</strong> entry starts macOS once; the next restart comes back to psboot.</li>
+    <li>The built-in keyboard and trackpad, USB-C keyboards and mice, and Wi-Fi work in the menu.</li>
+  </ul>
+
+  <h2>Update</h2>
+  <p class="dim">A system "Install from bootc" put on psboot's own kernel updates psboot by itself: it fetches new
+    builds daily, and puts them on psboot's ESP when it starts.
+    <code>sudo systemctl mask psboot-update</code> there stops that.</p>
+  <p class="dim">Otherwise, unzip <a href="https://platforms.psboot.dev/asahi/latest.zip">latest.zip</a> over psboot's ESP (the EFI
+    partition the installer made for psboot, not another system's) after checking it against
+    <a href="https://platforms.psboot.dev/asahi/SHA256SUMS">SHA256SUMS</a>. From Linux, with that ESP mounted at <code>/mnt</code>:</p>
+  <pre><code><span class="p">$ </span>curl -sSfL -O https://platforms.psboot.dev/asahi/latest.zip -O https://platforms.psboot.dev/asahi/SHA256SUMS
+<span class="p">$ </span>sha256sum --ignore-missing -c SHA256SUMS &amp;&amp; sudo unzip -o latest.zip -d /mnt</code></pre>
+  <p class="dim">If the Mac no longer gets to psboot after an update, hold the power button, start macOS and put back the
+    <code>boot.bin</code> before it, which the system's own update keeps. <code>diskutil list</code> in Terminal shows psboot's ESP
+    ("EFI - PSBOO…"), here <code>disk0s4</code>:</p>
+  <pre><code><span class="p">$ </span>mkdir /tmp/esp &amp;&amp; sudo diskutil mount -mountPoint /tmp/esp disk0s4
+<span class="p">$ </span>sudo cp /tmp/esp/m1n1/boot.bin.old /tmp/esp/m1n1/boot.bin
+<span class="p">$ </span>sudo diskutil unmount /tmp/esp</code></pre>
+
+  <h2>Remove</h2>
+  <p class="dim">A system "Install from bootc" put on the disk goes with "Partition" in psboot's Advanced menu, first.
+    Then, in macOS, open Disk Utility, or run <code>diskutil list</code> in Terminal: delete the psboot ESP
+    ("EFI - PSBOO…") and the small APFS volume next to it that the installer made for the psboot boot option.</p>
+
+  <footer>
+    <p>psboot on the Mac stands on <a href="https://asahilinux.org">Asahi Linux</a>'s work: its installer, m1n1,
+      U-Boot and kernel. This project is not part of Asahi Linux, and Asahi Linux does not support it. The pixel font is
+      <a href="https://terminus-font.sourceforge.net/">Terminus Font</a> (SIL OFL 1.1).</p>
+  </footer>
+</main>
+</body>
+</html>

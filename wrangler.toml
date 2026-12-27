@@ -1,0 +1,10 @@
+# Deployed on every push to main by the build Cloudflare runs for this Worker; by hand: npm ci && npx wrangler deploy
+name = "psboot-site"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+routes = [{ pattern = "psboot.dev", custom_domain = true }]
+
+[assets]
+directory = "site"
+binding = "ASSETS"
+run_worker_first = ["/asahi", "/asahi/", "/ps5", "/ps5/"]
