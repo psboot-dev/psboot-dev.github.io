@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>psboot for PlayStation 5</title>
+<meta name="description" content="Install and start Linux on a PS5 from the PS5 itself, on a USB drive or the M.2 SSD, with bootc images.">
+<link rel="icon" href="ps5.png">
+<link rel="preload" href="psboot-log.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav class="top">
+    <a class="home" href="/">psboot</a>
+    <a href="https://platforms.psboot.dev/ps5/payloads.json">payloads.json</a>
+    <a href="https://github.com/psboot-dev/platforms/tree/main/ps5">Source</a>
+  </nav>
+
+  <div class="screen" role="img" aria-label="psboot starting on a PS5: its logo, with the kernel's log and psboot's over it">
+    <img src="logo.svg" alt="">
+    <pre class="log" aria-hidden="true"><span class="k" style="--i:0">[    0.000000] Linux version 7.3.8-psboot</span><span class="k" style="--i:1">[    1.204410] usb 2-1: new SuperSpeed USB device number 2 using xhci_hcd</span><span class="k" style="--i:2">[    1.530118] sd 0:0:0:0: [sda] 125045424 512-byte logical blocks</span><span class="k" style="--i:3">[    2.011342] playstation 0005:054C:0CE6.0001: Registered DualSense controller</span><span style="--i:4">psboot: /dev/sda3: 2 entries</span><span style="--i:5">psboot: booting Bazzite</span></pre>
+  </div>
+
+  <h1>psboot for PlayStation 5</h1>
+  <p class="lead">Linux on the PS5 from a USB drive or the M.2 SSD, installed and started from the PS5 itself.</p>
+  <p class="dim">A payload starts psboot, and psboot boots a bootc image: the whole system updates at once, and the
+    previous one stays in the menu to roll back to.</p>
+
+  <h2>What you need</h2>
+  <ul class="need">
+    <li><strong>A PS5, Slim or Pro</strong>on a firmware <a href="https://github.com/ps5-linux/ps5-linux-loader#ps5-firmware">ps5-linux
+      supports</a>.</li>
+    <li><strong>A way to run payloads</strong>an ELF loader on port 9021 and
+      <a href="https://github.com/itsPLK/ps5-payload-manager">ps5-payload-manager</a>.</li>
+    <li><strong>Somewhere to install</strong>a USB drive of 64 GB or more (a USB SSD is much faster), or the M.2 SSD.</li>
+    <li><strong>A network</strong>wired or Wi-Fi, for the download, or the image on another USB drive
+      (<a href="#offline">below</a>).</li>
+    <li><strong>A USB keyboard and mouse</strong>for the desktop's first setup. A DualSense paired with the PS5 works
+      in Linux too.</li>
+  </ul>
+  <p class="note">psboot is not made, endorsed or supported by Sony. Running Linux on the PS5 uses exploits, and an
+    install to the M.2 SSD erases it, games included. You do it at your own risk.</p>
+
+  <h2>Install</h2>
+  <ol class="steps">
+    <li>
+      <h3>Set up the PS5</h3>
+      <ul>
+        <li>Settings, System, Power Saving, Features Available in Rest Mode: <strong>Supply Power to USB Ports:
+          Always</strong>.</li>
+        <li>Settings, System, HDMI: turn <strong>Enable HDMI Device Link</strong> off.</li>
+        <li>Turn automatic system software updates off, so the firmware stays one that works.</li>
+      </ul>
+    </li>
+    <li>
+      <h3>Add psboot to ps5-payload-manager</h3>
+      <p>Add this custom repository, then install and run <strong>psboot</strong>:</p>
+      <pre><code>https://psboot.dev/ps5</code></pre>
+      <p>psboot opens its page in the PS5 browser. A phone or PC on the same network can use it too, at
+        <code>http://&lt;PS5&gt;:8085/</code> with the code the PS5 shows (also as a QR code).</p>
+    </li>
+    <li>
+      <h3>Install Linux</h3>
+      <p>Under <strong>Install Linux</strong>, pick where it goes and an <strong>Image</strong> (Bazzite, Aurora,
+        Bluefin, Fedora and more), or <strong>Other…</strong> to type any other
+        <a href="https://bootc-dev.github.io/bootc/">bootc</a> image, such as
+        <code>ghcr.io/ublue-os/bazzite:stable</code>.</p>
+      <ul>
+        <li><strong>USB drive</strong>: plug it in (a port on the back is a good choice), pick it under
+          <strong>USB drive</strong> and press <strong>Erase the whole USB drive and install</strong>. Linux starts at
+          once; its installer <strong>erases the drive</strong>, installs the image over the network and boots it.
+          With Linux on the drive already, <strong>Erase Linux on the USB drive and install</strong> replaces just
+          that at the next start.</li>
+        <li><strong>M.2 SSD</strong>: pick <strong>Install an image</strong>, press <strong>Get the installer</strong>,
+          then <strong>Start Linux</strong>. The installer <strong>erases the M.2 SSD</strong> after a 30 second
+          countdown, installs the image over the network and boots it. No USB drive is needed.<br>
+          To divide the SSD yourself, for more than one Linux or a <code>/home</code> of its own, pick <strong>Keep the
+          Linux on the M.2 SSD</strong> and <strong>Get the boot files</strong> instead, start Linux with
+          <strong>Boot: The boot menu on the TV</strong>, and pick <strong>Install from bootc</strong> (in Advanced)
+          there. The first time, that erases the SSD too.</li>
+      </ul>
+    </li>
+    <li>
+      <h3>Start Linux</h3>
+      <p>Run psboot from ps5-payload-manager and press <strong>Start Linux</strong>. psboot shows its logo with its log
+        and boots the default system; <strong>hold a key</strong> on a USB keyboard for its menu. The first boot asks
+        you to create a user.</p>
+    </li>
+  </ol>
+
+  <h2 id="offline">Without a network</h2>
+  <p>The installer takes the image from a second USB drive, FAT or exFAT, when it is plugged in as Linux starts: an
+    image store, <code>psboot/images/</code> on that drive, with the image, the installer runtime and the PS5
+    kernel. Nothing on the drive is erased. Fill it one of two ways:</p>
+  <ul>
+    <li><strong>On the PS5</strong>: in psboot, pick the image under <strong>Install Linux</strong>, pick the drive
+      under <strong>USB drive for an offline install</strong> and press <strong>Download to the USB drive for an
+      offline install</strong>. Not the drive Linux goes on; files are kept under 4 GiB, as FAT needs. Downloading an
+      image again replaces its earlier copy and fetches only what changed.</li>
+    <li><strong>In Linux</strong>, with the network, for a drive whose partition is <code>/dev/sdb1</code>:
+      <pre><code>sudo ps5-install store ghcr.io/ublue-os/bazzite:stable --to /dev/sdb1</code></pre></li>
+  </ul>
+  <p class="dim">The image store is trusted as much as the USB drive: the digests are checked; of
+    signatures only the kernel's is, when it is installed. An install to a USB drive can leave room for one:
+    <strong>Data partition</strong> under Advanced adds an exFAT partition at the end of a drive it erases.</p>
+
+  <h2>Day to day</h2>
+  <ul>
+    <li><strong>Restart</strong> in Linux stays in Linux.</li>
+    <li><strong>Back to the PS5 OS</strong>: shut down, or run <code>sudo systemctl reboot --firmware-setup</code>.</li>
+    <li><strong>Updates</strong>: the system updates as a whole with its update tool or <code>sudo bootc upgrade</code>,
+      and psboot updates with it. The payload updates in ps5-payload-manager.</li>
+    <li>Rest mode does not work on Linux, so psboot's images turn suspend off.</li>
+  </ul>
+
+  <footer>
+    <p>Linux on the PS5 is <a href="https://github.com/ps5-linux">ps5-linux</a>'s work: its loader, kernel patches and
+      drivers. The payload is built with <a href="https://github.com/ps5-payload-dev/sdk">ps5-payload-sdk</a>. Source
+      archives of what this site serves are listed in <a href="https://platforms.psboot.dev/ps5/SHA256SUMS">SHA256SUMS</a>. The pixel font is
+      <a href="https://terminus-font.sourceforge.net/">Terminus Font</a> (SIL OFL 1.1).</p>
+  </footer>
+</main>
+</body>
+</html>
