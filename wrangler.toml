@@ -2,9 +2,14 @@
 name = "psboot-site"
 main = "worker.js"
 compatibility_date = "2026-12-01"
-routes = [{ pattern = "psboot.dev", custom_domain = true }]
+routes = [
+  { pattern = "psboot.dev", custom_domain = true },
+  { pattern = "asahi.psboot.dev", custom_domain = true },
+  { pattern = "ps5.psboot.dev", custom_domain = true },
+]
 
 [assets]
 directory = "site"
 binding = "ASSETS"
-run_worker_first = ["/asahi", "/asahi/", "/ps5", "/ps5/"]
+# Any other path runs the Worker only where site/ has no such file, so none there may be named as a platform's.
+run_worker_first = ["/", "/asahi", "/asahi/", "/ps5", "/ps5/"]
