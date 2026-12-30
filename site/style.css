@@ -1,7 +1,7 @@
 /* The pages of psboot.dev: psboot's boot screen, dark, in its log's font. */
 @font-face { font-family: "psboot log"; src: url("psboot-log.woff2") format("woff2"); font-display: block; }
 :root {
-  --top: #3a3f47; --bottom: #16181c; --raised: #262a31; --line: #3a3f47;
+  --top: #3a3f47; --bottom: #16181c; --line: #3a3f47;
   --text: #eceef1; --dim: #9aa0a6; --amber: #fbbf24; --amber-deep: #d97706;
   --pixel: "psboot log", ui-monospace, monospace;
   color-scheme: dark;
