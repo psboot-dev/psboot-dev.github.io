@@ -84,8 +84,8 @@
   </ul>
 
   <h2>Update</h2>
-  <p class="dim">A system "Install from bootc" put on psboot's own kernel updates psboot by itself: it fetches new
-    builds daily, and puts them on psboot's ESP when it starts.
+  <p class="dim">A system "Install from bootc" put on psboot's own kernel updates psboot by itself: a new
+    build comes with the system's own update, and goes on psboot's ESP at the next start.
     <code>sudo systemctl mask psboot-update</code> there stops that.</p>
   <p class="dim">Otherwise, unzip <a href="https://platforms.psboot.dev/asahi/latest.zip">latest.zip</a> over psboot's ESP (the EFI
     partition the installer made for psboot, not another system's) after checking it against
