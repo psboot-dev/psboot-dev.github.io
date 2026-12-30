@@ -2,7 +2,7 @@
 @font-face { font-family: "psboot log"; src: url("psboot-log.woff2") format("woff2"); font-display: block; }
 :root {
   --top: #3a3f47; --bottom: #16181c; --raised: #262a31; --line: #3a3f47;
-  --text: #eceef1; --dim: #9aa0a6; --amber: #fbbf24; --amber-deep: #d97706; --red: #f28b82;
+  --text: #eceef1; --dim: #9aa0a6; --amber: #fbbf24; --amber-deep: #d97706;
   --pixel: "psboot log", ui-monospace, monospace;
   color-scheme: dark;
 }
@@ -44,7 +44,6 @@ strong { font-weight: 600; color: #fff; }
 .log { position: absolute; inset: 0; margin: 0; padding: 1.25cqw 1.5cqw; font: 1.875cqw/1.875cqw var(--pixel); color: #fff;
   background: none; border: 0; border-radius: 0; overflow: hidden; white-space: pre; text-shadow: 1px 1px 0 #000; }
 .log .k { color: var(--dim); }
-.log .e { color: var(--red); }
 .log span { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   .log span { animation: line 1ms both; animation-delay: calc(var(--i) * 140ms + 300ms); }

@@ -61,8 +61,8 @@
       <h3>Try it from a USB drive</h3>
       <p class="dim">Unpack <a href="https://github.com/psboot-dev/psboot/releases/latest/download/psboot-x86_64.zip">psboot-x86_64.zip</a>
         (arm64: <a href="https://github.com/psboot-dev/psboot/releases/latest/download/psboot-aarch64.zip">psboot-aarch64.zip</a>)
-        onto a FAT USB drive and start the PC from it. psboot lists the systems on the PC's disks and writes to them
-        only what systemd-boot writes: boot counters and the random seed.</p>
+        onto a FAT USB drive, start the PC from it and hold Space as it starts for its menu. psboot lists the systems on
+        the PC's disks and writes to them only what systemd-boot writes: boot counters and the random seed.</p>
     </li>
     <li>
       <h3>Install it from Linux</h3>
@@ -76,8 +76,8 @@
     </li>
   </ol>
   <p class="note">The release is unsigned: with Secure Boot on, enroll your own key or turn Secure Boot off. A PC
-    without UEFI starts psboot through U-Boot; the <a href="https://github.com/psboot-dev/psboot#readme">README</a>
-    has that and everything else. The <a href="https://github.com/psboot-dev/psboot/releases/tag/nightly">nightly release</a> is built from
+    <a href="https://github.com/psboot-dev/platforms/tree/HEAD/pc">without UEFI</a> starts psboot through U-Boot; the
+    <a href="https://github.com/psboot-dev/psboot#readme">README</a> has everything else. The <a href="https://github.com/psboot-dev/psboot/releases/tag/nightly">nightly release</a> is built from
     each change to main.</p>
 
   <h2>Systems to boot</h2>
